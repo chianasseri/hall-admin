@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ادمین تالار</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#9d2449">
+<link rel="stylesheet" href="hall.css?v=1">
+<style>.jd{display:flex;gap:6px}.jd select{flex:1;margin:4px 0}.tab{display:none}.tab.on{display:block}.sub{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.sub button{flex:1;min-width:84px;padding:8px 6px;font-size:13px}.tgl.on{background:var(--ok)}.num{width:60px;height:46px;font-size:22px;font-weight:800;padding:0}</style></head><body>
+<header><b>💍 ادمین تالار</b><span id="st"></span><button onclick="HK.sync(false)" title="همگام‌سازی">🔄</button></header>
+<main id="login" hidden><section><h3>اتصال با توکن</h3><p class="hint">توکن GitHub را وارد کنید (مخزن خصوصی <b>hall-data</b> با دسترسی Contents: Read and write). فقط یک‌بار لازم است.</p>
+<input id="tok" class="l" type="password" placeholder="github_pat_..." autocomplete="off"><details><summary class="hint">پیشرفته</summary><input id="advrepo" class="l" placeholder="فقط اگر لازم شد: نام‌کاربری/hall-data"></details><div class="hint" id="msg"></div><button style="width:100%" id="bgo" onclick="doLogin()">🔓 اتصال</button></section></main>
+<div id="app" hidden>
+<main style="padding-bottom:0"><section id="evbar" style="margin-bottom:0"><select id="evsel" onchange="selEv(this.value)"></select><div class="hint" id="evsum"></div></section></main>
+
+<div class="tab" id="tab-ev"><section><div class="row"><button onclick="newEv()">➕ رویداد جدید</button></div></section>
+<section id="evform"><h3>مشخصات مراسم</h3>
+<input id="e-title" placeholder="عنوان مراسم (مثلاً جشن عروسی سارا و علی)">
+<div class="row"><input id="e-bfn" placeholder="نام عروس"><input id="e-bln" placeholder="نام خانوادگی عروس"></div>
+<div class="row"><input id="e-gfn" placeholder="نام داماد"><input id="e-gln" placeholder="نام خانوادگی داماد"></div>
+<span class="fl">تاریخ مراسم</span><div id="e-date" class="jd"></div>
+<div class="row"><div><span class="fl">ساعت شروع</span><input id="e-st" type="time"></div><div><span class="fl">ساعت پایان</span><input id="e-en" type="time"></div></div>
+<span class="fl">نوع پذیرایی</span><div class="chips" id="e-meal"><span class="chip" data-m="dinner">🍽 شام</span><span class="chip" data-m="after">🍰 بعد از شام</span></div>
+<span class="fl">خدمات پذیرایی (برای همه‌ی میزها یکسان)</span><div class="chips" id="e-svc"></div>
+<div class="row"><div><span class="fl">تعداد کل میزها (با ۲ میز VIP مربعی)</span><input id="e-tc" class="l" inputmode="numeric" placeholder="مثلاً ۴۰"></div><div><span class="fl">ظرفیت پیش‌فرض صندلی هر میز</span><select id="e-seats"><option>6</option><option selected>8</option><option>10</option><option>12</option></select></div></div>
+<span class="fl">حلقه‌ی VIP (میزهای نزدیک میدان رقص)</span><select id="e-vr"><option value="0">بدون تگ VIP</option><option value="1" selected>نزدیک‌ترین حلقه</option><option value="2">دو حلقه‌ی نزدیک</option><option value="3">سه حلقه‌ی نزدیک</option></select>
+<button style="width:100%;margin-top:8px" onclick="saveEv()">💾 ذخیره و ساخت چیدمان</button>
+<p class="hint">تغییر «تعداد میزها» فقط میزهای خالیِ آخر را کم می‌کند و اطلاعات خانواده‌ها را حفظ می‌کند.</p>
+<button class="r" style="width:100%" onclick="delEv()">🗑 حذف این رویداد</button></section>
+<section><h3>دسترسی</h3><p class="hint">برای دستگاه‌های ورود و پذیرایی همین توکن (یا توکن جدا با همان دسترسی) را وارد کنید.</p><div class="row"><button class="g" onclick="copyTok()">📋 کپی توکن</button><button class="g" onclick="logout()">🚪 خروج از این گوشی</button></div></section></div>
+
+<div class="tab" id="tab-plan"><section style="padding:8px"><div class="sub">
+<button class="g" onclick="zoom(1/1.25)">➖</button><button class="g" onclick="zoom(1.25)">➕</button><button class="g" onclick="fit()">⤢ جا شدن</button>
+<button class="g tgl" id="dragb" onclick="toggleDrag()">✋ جابجایی میز</button></div>
+<div class="cv" id="pcv"><canvas id="pc"></canvas></div>
+<p class="hint">روی هر میز بزنید تا خانواده، موبایل، نسبت و تعداد نفرات را وارد کنید. برای جابجایی دستیِ میزها «✋ جابجایی میز» را روشن کنید و میز را بکشید (در این حالت اسکرول صفحه‌ی نقشه قفل است).</p>
+<div class="row"><button class="g" onclick="renum()">🔢 شماره‌گذاری مجدد</button><button class="g" onclick="relayout()">♻️ چیدمان خودکار از نو</button></div></section></div>
+
+<div class="tab" id="tab-fam"><section><div class="stats"><div>خانواده‌ها<b id="f1">۰</b></div><div>کل نفرات<b id="f2">۰</b></div><div>میز خالی<b id="f3">۰</b></div></div>
+<input id="fq" placeholder="🔍 جستجو: نام، موبایل، نسبت یا شماره میز…" oninput="renderFam()"><label class="hint"><input type="checkbox" id="fempty" onchange="renderFam()" style="width:auto"> نمایش میزهای خالی</label>
+<div id="flist"></div><button class="k" style="width:100%;margin-top:8px" onclick="dlAll()">⬇️ دانلود کارت همه‌ی خانواده‌ها (هر کدام یک PDF)</button></section></div>
+
+<div class="tab" id="tab-out"><section><h3>خروجی‌های چاپی</h3>
+<button style="width:100%;margin:4px 0" onclick="pdfMgmt()">📄 گزارش مدیریت تالار (PDF)</button>
+<button style="width:100%;margin:4px 0" onclick="pdfTags(false)">🏷 تگ همه‌ی میزها (PDF تکی، تاشو)</button>
+<button class="g" style="width:100%;margin:4px 0" onclick="pdfTags(true)">🏷 فقط تگ میزهای دارای خانواده</button>
+<p class="hint">کارت دعوت هر خانواده را از تب «خانواده‌ها» بسازید و با 📤 بفرستید. تگ‌ها روی A4 چاپ می‌شوند (۴ عدد در هر برگ)؛ خط‌چین وسط را تا کنید.</p></section>
+<section><h3>🌐 انتشار چیدمان برای مشتری</h3><p class="hint">نقشه‌ی میزها (بدون نام خانواده‌ها) در مخزن عمومی برنامه‌ی مشتری قرار می‌گیرد. مهمان با شماره موبایل خودش «میز من» را پیدا می‌کند.</p>
+<input id="pub" class="l" placeholder="نام‌کاربری/مخزن برنامه‌ی مشتری (مثلاً ali/hall-customer)" onchange="HK.LS('hk-pub',this.value.trim())"><button style="width:100%" onclick="publish()">🚀 انتشار / به‌روزرسانی</button><div class="hint" id="pubmsg"></div></section></div>
+
+<div class="tab" id="tab-mon"><section><h3>وضعیت زنده</h3><div class="stats"><div>کل مدعوین<b id="m1">۰</b></div><div>وارد شده<b id="m2">۰</b></div><div>باقی‌مانده<b id="m3">۰</b></div></div><div class="bar"><i id="mpb"></i></div></section>
+<section><h3>پذیرایی</h3><div id="msv"></div><select id="mflt" onchange="renderMon()"></select><div class="chips" id="mmiss"></div></section>
+<section><h3>نقشه‌ی ورود (حاضر/مدعو)</h3><div class="cv" id="mcv"><canvas id="mc"></canvas></div></section>
+<section><h3>دستگاه‌ها</h3><div id="mdev"></div></section></div>
+
+<nav id="nav"><button data-t="ev" class="on" onclick="go('ev')"><i>📝</i>رویداد</button><button data-t="plan" onclick="go('plan')"><i>🗺</i>چیدمان</button><button data-t="fam" onclick="go('fam')"><i>👨‍👩‍👧</i>خانواده‌ها</button><button data-t="out" onclick="go('out')"><i>🖨</i>خروجی</button><button data-t="mon" onclick="go('mon')"><i>📡</i>پایش</button></nav>
+</div>
+<div id="sheetbg" onclick="AP.closeSheet()"></div><div id="sheet"></div><div id="toast"></div>
+<script src="qr.js?v=1"></script><script src="jdate.js?v=1"></script><script src="hk.js?v=1"></script><script src="hplan.js?v=1"></script><script src="happ.js?v=1"></script><script src="hpdf.js?v=1"></script>
+<script>
+const {$,toast,cur}=AP,toFa=HK.toFa,esc=HK.esc,uid=()=>HK.rnd(10);
+HK.init('admin');let tab='ev',Z=.4,sel=null,dragMode=false,fMeal='dinner',fSvc=new Set(),curT=null,sc=8,gn=1;
+HK.S.onChange=()=>renderAll();HK.S.onStatus=AP.statusUI;HK.S.onAuthLost=m=>{show(false);$('#msg').className='hint er';$('#msg').textContent=m};
+function show(on){$('#login').hidden=on;$('#app').hidden=!on}
+async function doLogin(){const b=$('#bgo'),m=$('#msg');b.disabled=true;m.className='hint';m.textContent='در حال اتصال…';
+ try{await HK.login($('#tok').value,$('#advrepo').value);$('#tok').value='';show(true);HK.start();fillEv();renderAll()}catch(e){m.className='hint er';m.textContent=e.message||'خطا'}b.disabled=false}
+function logout(){if(!confirm('توکن و اطلاعات ذخیره‌شده از این گوشی پاک شود؟'))return;HK.wipe();location.reload()}
+async function copyTok(){try{await navigator.clipboard.writeText(HK.S.creds.t);toast('توکن کپی شد')}catch(e){prompt('توکن:',HK.S.creds.t)}}
+function go(t){tab=t;document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.id==='tab-'+t));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+ $('#evbar').style.display=t==='ev'?'':'';if(t==='plan')setTimeout(()=>{fit()},30);renderAll()}
+function need(){const ev=cur();if(!ev){toast('اول یک رویداد بسازید');go('ev')}return ev}
+/* ---------- رویداد ---------- */
+function selEv(id){HK.LS('hk-active',id);sel=null;fillEv();renderAll()}
+function newEv(){const id=HK.newEvent({title:'رویداد جدید'});HK.LS('hk-active',id);fillEv();renderAll();toast('رویداد جدید ساخته شد؛ مشخصات را وارد و ذخیره کنید')}
+function chipsSvc(){$('#e-svc').innerHTML=HK.SERVICES.map(s=>'<span class="chip'+(fSvc.has(s.k)?' on':'')+'" data-k="'+s.k+'">'+s.i+' '+s.n+'</span>').join('')}
+function chipsMeal(){document.querySelectorAll('#e-meal .chip').forEach(c=>c.classList.toggle('on',c.dataset.m===fMeal))}
+$('#e-svc').onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;fSvc.has(k)?fSvc.delete(k):fSvc.add(k);chipsSvc()};
+$('#e-meal').onclick=e=>{const m=e.target.dataset&&e.target.dataset.m;if(!m)return;fMeal=m;m==='dinner'?fSvc.add('dinner'):fSvc.delete('dinner');chipsMeal();chipsSvc()};
+function fillEv(){const ev=cur();$('#evform').style.display=ev?'':'none';if(!ev)return;
+ $('#e-title').value=ev.title||'';$('#e-bfn').value=ev.bride.fn||'';$('#e-bln').value=ev.bride.ln||'';$('#e-gfn').value=ev.groom.fn||'';$('#e-gln').value=ev.groom.ln||'';
+ JD.mount('e-date',ev.date||'');$('#e-st').value=ev.start||'19:00';$('#e-en').value=ev.end||'23:00';fMeal=ev.meal||'dinner';fSvc=new Set(ev.svc||[]);chipsMeal();chipsSvc();
+ $('#e-tc').value=ev.tcount?toFa(ev.tcount):'';$('#e-seats').value=String(ev.seats||8);$('#e-vr').value=String(ev.vipRings!=null?ev.vipRings:1)}
+function saveEv(){const ev=need();if(!ev)return;
+ const n=parseInt(HK.fa2en($('#e-tc').value),10);if(!(n>=2&&n<=150))return toast('تعداد میزها باید بین ۲ و ۱۵۰ باشد');
+ const t=$('#e-title').value.trim();if(!t)return toast('عنوان مراسم را بنویسید');
+ ev.title=t;ev.bride={fn:$('#e-bfn').value.trim(),ln:$('#e-bln').value.trim()};ev.groom={fn:$('#e-gfn').value.trim(),ln:$('#e-gln').value.trim()};
+ ev.date=JD.get('e-date');ev.start=$('#e-st').value;ev.end=$('#e-en').value;ev.meal=fMeal;ev.svc=HK.SERVICES.map(s=>s.k).filter(k=>fSvc.has(k));ev.seats=+$('#e-seats').value;
+ const vr=+$('#e-vr').value,vch=ev.vipRings!==vr;ev.vipRings=vr;
+ try{if(!ev.plan||ev.tcount!==n){HP.applyLayout(ev,n,uid)}else if(vch){ev.plan.vipRings=vr}}catch(e){return toast(e.message)}
+ HK.touchEvent(ev);toast('ذخیره شد ✔');renderAll();if(!ev.fixedOnce){}}
+function delEv(){const ev=need();if(!ev)return;if(!confirm('رویداد «'+ev.title+'» و همه‌ی میزها و خانواده‌هایش حذف شود؟'))return;ev.deleted=true;HK.touchEvent(ev);HK.LS('hk-active',null);fillEv();renderAll()}
+/* ---------- نقشه ---------- */
+const pcv=$('#pc');
+function drawPlan(){const ev=cur();if(!ev||!ev.plan){pcv.width=pcv.height=0;return}const p=ev.plan,dpr=Math.min(2,window.devicePixelRatio||1);
+ pcv.style.width=Math.round(p.W*Z)+'px';pcv.style.height=Math.round(p.H*Z)+'px';pcv.width=Math.round(p.W*Z*dpr);pcv.height=Math.round(p.H*Z*dpr);
+ const x=pcv.getContext('2d');x.setTransform(Z*dpr,0,0,Z*dpr,0,0);HP.draw(x,ev,{sel:sel})}
+function zoom(k){Z=Math.min(1.6,Math.max(.15,Z*k));drawPlan()}
+function fit(){const ev=cur();if(!ev||!ev.plan)return;Z=Math.min(1.2,($('#pcv').clientWidth-4)/ev.plan.W);drawPlan()}
+function toggleDrag(){dragMode=!dragMode;$('#dragb').classList.toggle('on',dragMode);pcv.style.touchAction=dragMode?'none':'auto'}
+function wp(e){const r=pcv.getBoundingClientRect();return{x:(e.clientX-r.left)/Z,y:(e.clientY-r.top)/Z}}
+let dT=null,dMoved=false,tap=null;
+pcv.addEventListener('pointerdown',e=>{const ev=cur();if(!ev||!ev.plan)return;const p=wp(e),t=HP.hit(ev,p.x,p.y);if(!t){tap=null;return}
+ if(dragMode){dT=t;dMoved=false;sel=t.id;pcv.setPointerCapture(e.pointerId);e.preventDefault()}else tap={id:t.id,x:e.clientX,y:e.clientY}});
+pcv.addEventListener('pointermove',e=>{if(!dT)return;const ev=cur(),p=wp(e),pl=ev.plan;dMoved=true;dT.x=Math.round(Math.min(pl.W-50,Math.max(50,p.x)));dT.y=Math.round(Math.min(pl.H-50,Math.max(50,p.y)));drawPlan()});
+pcv.addEventListener('pointerup',e=>{const ev=cur();if(dT){if(dMoved)HK.touchTable(ev,dT);else openTable(dT.id);dT=null;drawPlan();renderAll();return}
+ if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<12)openTable(tap.id);tap=null});
+pcv.addEventListener('pointercancel',()=>{tap=null;dT=null});
+function renum(){const ev=need();if(!ev||!ev.plan)return;if(!confirm('همه‌ی میزها بر اساس فاصله تا میدان رقص دوباره شماره‌گذاری شوند؟ (اگر تگ یا کارت چاپ کرده‌اید، شماره‌ی روی کاغذها با نقشه فرق می‌کند؛ بارکدها همچنان درست کار می‌کنند.)'))return;HP.renumber(ev);HK.touchEvent(ev);renderAll()}
+function relayout(){const ev=need();if(!ev||!ev.plan)return;if(!confirm('جای همه‌ی میزها به چیدمان خودکار برگردد؟ (اطلاعات خانواده‌ها و میز هر خانواده حفظ می‌شود)'))return;try{HP.applyLayout(ev,ev.tcount,uid)}catch(e){return toast(e.message)}HK.touchEvent(ev);renderAll()}
+/* ---------- فرم میز ---------- */
+function openTable(id){const ev=cur(),t=HK.tabs(ev).find(x=>x.id===id);if(!t)return;sel=id;curT=t;sc=t.seats||8;gn=t.guests||Math.min(sc,4);drawPlan();const vip=HP.isVip(t,ev.plan),f=t.fam||{};
+ const note=t.kind==='sq'?(t.side==='R'?'میز VIP خانواده‌ی عروس':'میز VIP خانواده‌ی داماد'):(vip?'میز VIP (نزدیک میدان رقص)':'');
+ AP.sheet('<div class="row" style="align-items:center"><div class="big" style="flex:3">میز '+toFa(t.n)+(vip?'<span class="badge">VIP</span>':'')+'</div><button class="g" style="flex:0" onclick="AP.closeSheet()">✖</button></div><div class="hint">'+note+'</div>'
+ +'<div class="row"><input id="t-fn" placeholder="نام" value="'+esc(f.fn||'')+'"><input id="t-ln" placeholder="نام خانوادگی" value="'+esc(f.ln||'')+'"></div>'
+ +'<input id="t-mob" class="l" inputmode="numeric" placeholder="موبایل (۰۹…)" value="'+esc(f.mob||'')+'">'
+ +'<input id="t-rel" list="rels" placeholder="نسبت (مثلاً خانواده عروس، دوست داماد)" value="'+esc(t.rel||'')+'"><datalist id="rels"><option>خانواده عروس<option>خانواده داماد<option>فامیل عروس<option>فامیل داماد<option>دوست عروس<option>دوست داماد<option>همکار عروس<option>همکار داماد<option>همسایه</datalist>'
+ +'<span class="fl">ظرفیت صندلی میز</span><div class="chips" id="t-seats"></div>'
+ +'<span class="fl">تعداد نفرات این خانواده (روی این میز)</span><div class="step"><button class="g" onclick="gstep(-1)">−</button><b id="t-gn"></b><button class="g" onclick="gstep(1)">+</button></div>'
+ +'<div class="row"><button class="k" onclick="saveTable()">💾 ذخیره</button>'+(t.fam?'<button class="g" onclick="cardOne(\''+t.id+'\')">📤 کارت دعوت</button><button class="r" onclick="clearFam()">🗑 حذف خانواده</button>':'')+'</div>');
+ seatChips();$('#t-gn').textContent=toFa(gn)}
+function seatChips(){const L=[6,8,10,12,14];$('#t-seats').innerHTML=L.map(n=>'<span class="chip'+(sc===n?' on':'')+'" onclick="pickSeats('+n+')">'+toFa(n)+'</span>').join('')}
+function pickSeats(n){sc=n;if(gn>sc)gn=sc;$('#t-gn').textContent=toFa(gn);seatChips()}
+function gstep(d){gn=Math.min(sc,Math.max(1,gn+d));$('#t-gn').textContent=toFa(gn)}
+function saveTable(){const ev=cur(),t=curT;const fn=$('#t-fn').value.trim(),ln=$('#t-ln').value.trim(),mob=HK.normMob($('#t-mob').value);
+ if(!fn||!ln)return toast('نام و نام خانوادگی را بنویسید');if(!HK.okMob(mob))return toast('موبایل باید ۱۱ رقم و با ۰۹ شروع شود');
+ const dup=HK.tabs(ev).find(x=>x.id!==t.id&&x.fam&&x.fam.mob===mob);if(dup&&!confirm('این موبایل قبلاً برای میز '+toFa(dup.n)+' ثبت شده. باز هم ذخیره شود؟'))return;
+ t.fam={fn,ln,mob};t.rel=$('#t-rel').value.trim();t.seats=sc;t.guests=Math.min(gn,sc);HK.touchTable(ev,t);AP.closeSheet();toast('ذخیره شد ✔');renderAll()}
+function clearFam(){const ev=cur(),t=curT;const e=HK.entered(t.id);if(!confirm('خانواده‌ی میز '+toFa(t.n)+' حذف شود؟'+(e?'\n(توجه: '+toFa(e)+' نفر از این کارت وارد شده‌اند)':'')))return;t.fam=null;t.rel='';t.guests=0;HK.touchTable(ev,t);AP.closeSheet();renderAll()}
+/* ---------- خانواده‌ها و کارت‌ها ---------- */
+function renderFam(){const ev=cur();if(!ev){$('#flist').innerHTML='';return}const S=HK.stats(ev),q=HK.nz($('#fq').value),all=$('#fempty').checked;
+ $('#f1').textContent=toFa(S.fam);$('#f2').textContent=toFa(S.guests);$('#f3').textContent=toFa(S.tables-S.fam);
+ let L=HK.tabs(ev).sort((a,b)=>a.n-b.n);if(!all)L=L.filter(t=>t.fam);
+ if(q)L=L.filter(t=>String(t.n)===HK.fa2en(q)||HK.nz(HK.fullName(t.fam)).includes(q)||HK.nz(t.rel||'').includes(q)||((t.fam&&t.fam.mob)||'').includes(HK.fa2en(q)));
+ $('#flist').innerHTML=L.map(t=>{const vip=HP.isVip(t,ev.plan);return'<div class="item"><div class="n" onclick="openTable(\''+t.id+'\')">'+toFa(t.n)+'</div><div class="m" onclick="openTable(\''+t.id+'\')"><b>'+(t.fam?esc(HK.fullName(t.fam)):'— خالی —')+(vip?'<span class="badge">VIP</span>':'')+'</b><small>'+(t.fam?esc(t.rel||'')+' • '+toFa(t.guests)+' نفر • '+esc(t.fam.mob):toFa(t.seats)+' صندلی')+'</small></div>'
+  +(t.fam?'<button class="g" style="padding:8px" onclick="cardOne(\''+t.id+'\')">📤</button><button class="g" style="padding:8px" onclick="cardDl(\''+t.id+'\')">⬇️</button>':'')+'</div>'}).join('')||'<div class="empty">خانواده‌ای ثبت نشده؛ از تب «چیدمان» روی میزها بزنید</div>'}
+async function cardOne(id){const ev=cur(),t=HK.tabs(ev).find(x=>x.id===id);if(!t||!t.fam)return;toast('در حال ساخت کارت…');try{const f=await HD.cardFile(ev,t);AP.closeSheet();const shared=await HD.share(f);if(!shared)toast('اشتراک‌گذاری پشتیبانی نمی‌شود؛ PDF دانلود شد')}catch(e){toast('ساخت کارت ممکن نشد: '+(e.message||e))}}
+async function cardDl(id){const ev=cur(),t=HK.tabs(ev).find(x=>x.id===id);toast('در حال ساخت کارت…');try{HD.dl(await HD.cardFile(ev,t))}catch(e){toast('ساخت کارت ممکن نشد: '+(e.message||e))}}
+async function dlAll(){const ev=need();if(!ev)return;const L=HK.tabs(ev).filter(t=>t.fam).sort((a,b)=>a.n-b.n);if(!L.length)return toast('خانواده‌ای ثبت نشده');if(!confirm(toFa(L.length)+' فایل PDF دانلود می‌شود. ادامه؟'))return;
+ let i=0;for(const t of L){i++;toast('کارت '+toFa(i)+' از '+toFa(L.length)+'…');try{HD.dl(await HD.cardFile(ev,t))}catch(e){return toast('خطا: '+(e.message||e))}await new Promise(r=>setTimeout(r,700))}toast('پایان ✔')}
+/* ---------- خروجی ---------- */
+async function pdfMgmt(){const ev=need();if(!ev||!ev.plan)return toast('اول چیدمان را بسازید');toast('در حال ساخت گزارش…');try{const f=await HD.pdfFile(HD.renderMgmt(ev),HD.safe('گزارش مدیریت تالار - '+ev.title)+'.pdf',.88);HD.dl(f);toast('گزارش آماده شد ✔')}catch(e){toast('خطا: '+(e.message||e))}}
+async function pdfTags(only){const ev=need();if(!ev||!ev.plan)return toast('اول چیدمان را بسازید');let L=HK.tabs(ev).sort((a,b)=>a.n-b.n);if(only)L=L.filter(t=>t.fam);if(!L.length)return toast('میزی برای چاپ نیست');
+ toast('در حال ساخت تگ‌ها…');try{const f=await HD.pdfFile(await HD.renderTags(ev,L),HD.safe('تگ میزها - '+ev.title)+'.pdf',.86);HD.dl(f);toast('تگ‌ها آماده شد ✔')}catch(e){toast('خطا: '+(e.message||e))}}
+async function publish(){const ev=need();if(!ev||!ev.plan)return toast('اول چیدمان را بسازید');const r=$('#pub').value.trim(),m=/^([^\/\s]+)\/([^\/\s]+)$/.exec(r),out=$('#pubmsg');if(!m){out.className='hint er';out.textContent='مخزن را به شکل نام‌کاربری/مخزن بنویسید.';return}
+ out.className='hint';out.textContent='در حال انتشار…';try{HK.LS('hk-pub',r);const find={};for(const t of HK.tabs(ev))if(t.fam&&t.fam.mob){const h=await HK.mobHash(ev.eid,t.fam.mob);if(!find[h])find[h]=t.n}
+  const snap={v:1,eid:ev.eid,title:ev.title,date:ev.date,start:ev.start,end:ev.end,meal:ev.meal,bride:HK.fullName(ev.bride),groom:HK.fullName(ev.groom),plan:ev.plan,
+   tables:HK.tabs(ev).map(t=>({n:t.n,x:t.x,y:t.y,kind:t.kind,side:t.side,seats:t.seats,guests:t.guests|0,fam:t.fam?true:null})),find,updated:HK.now()};
+  const path='/repos/'+m[1]+'/'+m[2]+'/contents/layout.json',g=await HK.gh('GET',path);const body={message:'layout',content:HK.b64(HK.enc.encode(JSON.stringify(snap)))};if(g.s===200)body.sha=g.j.sha;
+  const w=await HK.gh('PUT',path,body);if(w.s!==200&&w.s!==201)throw new Error('GitHub '+w.s+(w.j&&w.j.message?': '+w.j.message:''));
+  out.className='hint ok';out.innerHTML='✔ منتشر شد. آدرس برنامه‌ی مشتری: <b dir="ltr">https://'+m[1]+'.github.io/'+m[2]+'/</b> (تا ۱–۲ دقیقه طول می‌کشد)'}catch(e){out.className='hint er';out.textContent='انتشار ممکن نشد: '+(e.message||e)}}
+/* ---------- پایش ---------- */
+function renderMon(){const ev=cur();if(!ev)return;const S=HK.stats(ev),L=HK.tabs(ev).filter(t=>t.fam);
+ $('#m1').textContent=toFa(S.guests);$('#m2').textContent=toFa(S.ent);$('#m3').textContent=toFa(Math.max(0,S.guests-S.ent));$('#mpb').style.width=(S.guests?Math.min(100,Math.round(S.ent*100/S.guests)):0)+'%';
+ const f=$('#mflt'),fv=f.value;f.innerHTML='<option value="">— انتخاب پذیرایی برای دیدن میزهای مانده —</option>'+(ev.svc||[]).map(k=>'<option value="'+k+'">'+HK.svIcon(k)+' '+HK.svName(k)+'</option>').join('');f.value=fv;
+ $('#msv').innerHTML=(ev.svc||[]).map(k=>{const d=L.filter(t=>HK.servedAt(t.id,k)).length;return'<div class="hint">'+HK.svIcon(k)+' '+HK.svName(k)+': '+toFa(d)+' از '+toFa(L.length)+' میز</div><div class="bar"><i style="width:'+(L.length?Math.round(d*100/L.length):0)+'%"></i></div>'}).join('');
+ $('#mmiss').innerHTML=fv?L.filter(t=>!HK.servedAt(t.id,fv)).sort((a,b)=>a.n-b.n).map(t=>'<span class="chip">'+toFa(t.n)+'</span>').join('')||'<span class="hint ok">همه‌ی میزها انجام شده ✔</span>':'';
+ const dv=HK.deviceList();$('#mdev').innerHTML=dv.map(d=>'<div class="item"><div class="n">'+(d.on?'🟢':'⚪')+'</div><div class="m"><b>'+esc(d.name||d.dev)+'</b><small>'+(d.kind==='entry'?'پذیرش':'پذیرایی')+' • '+(d.seen?AP.fmtT(d.seen):'')+'</small></div></div>').join('')||'<div class="empty">هنوز دستگاهی وصل نشده</div>';
+ if(ev.plan){const st={};for(const t of L)st[t.id]={ent:HK.entered(t.id)};const c=$('#mc'),p=ev.plan,k=Math.min(1,($('#mcv').clientWidth-4)/p.W),dpr=Math.min(2,window.devicePixelRatio||1);
+  c.style.width=Math.round(p.W*k)+'px';c.style.height=Math.round(p.H*k)+'px';c.width=Math.round(p.W*k*dpr);c.height=Math.round(p.H*k*dpr);const x=c.getContext('2d');x.setTransform(k*dpr,0,0,k*dpr,0,0);HP.draw(x,ev,{stats:st})}}
+/* ---------- رندر کلی ---------- */
+function renderAll(){AP.evSel();const ev=cur();$('#pub').value=HK.LS('hk-pub')||'';
+ if(ev){const S=HK.stats(ev);$('#evsum').textContent=toFa(S.tables)+' میز • '+toFa(S.fam)+' خانواده • '+toFa(S.guests)+' نفر'+(ev.date?' • '+HD.dateFa(ev.date):'')}else $('#evsum').textContent='رویدادی نیست؛ «➕ رویداد جدید» را بزنید';
+ if(tab==='plan')drawPlan();if(tab==='fam')renderFam();if(tab==='mon')renderMon()}
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(HK.S.creds){show(true);HK.start();go('ev');fillEv();renderAll()}else show(false);
+go('ev');
+</script></body></html>
