@@ -51,7 +51,7 @@
 <p class="hint">کارت دعوت هر خانواده را از تب «خانواده‌ها» بسازید و با 📤 بفرستید. خط‌چین وسط تگ را تا کنید و روی میز بگذارید.</p></section>
 <section><h3>🔗 دسترسی صاحب مراسم</h3><p class="hint">صاحب مراسم با یک لینک، نام و تعداد نفرات هر میز را تکمیل می‌کند (تعداد از ظرفیت میز بیشتر نمی‌شود). لینک یک کلید تصادفی دارد و رمز لازم نیست؛ با «حذف دسترسی» یا «لینک جدید» لینک قبلی باطل می‌شود.</p>
 <details><summary class="hint">تنظیمات (یک‌بار)</summary>
-<input id="s-pub" class="l" placeholder="برنامه‌ی مشتری: نام‌کاربری/hall-customer"><input id="s-repo" class="l" placeholder="مخزن خصوصی اشتراک: نام‌کاربری/hall-share"><input id="s-tok" class="l" type="password" placeholder="توکن مشتری (فقط به hall-share دسترسی دارد)"><button class="g" style="width:100%" onclick="saveShareCfg()">ذخیره‌ی تنظیمات</button></details>
+<input id="s-pub" class="l" placeholder="برنامه‌ی مشتری: نام‌کاربری/hall-customer"><button class="g" style="width:100%" onclick="saveShareCfg()">ذخیره‌ی تنظیمات</button></details>
 <div id="s-state" class="hint" style="margin:8px 0"></div><textarea id="s-link" class="l" readonly rows="3" placeholder="لینک اینجا نمایش داده می‌شود"></textarea>
 <div class="row"><button onclick="mkShare()">🔗 ساخت / لینک جدید</button><button class="g" onclick="cpShare()">📋 کپی</button><button class="g" onclick="HK.sync(false)">🔄 دریافت تغییرات</button></div><button class="r" style="width:100%;margin-top:6px" onclick="rmShare()">⛔ حذف دسترسی</button></section></div>
 <div class="tab" id="tab-price"><section><h3>💰 فهرست قیمت‌ها (تومان)</h3><p class="hint">قیمت‌ها در پایگاه‌داده ذخیره می‌شوند و هر زمان قابل ویرایش‌اند. قیمت‌های اولیه نمونه است؛ آن‌ها را اصلاح کنید.</p></section>
@@ -171,12 +171,12 @@ async function pdfMgmt(){const ev=need();if(!ev||!ev.plan)return toast('اول �
 async function pdfTags(only){const ev=need();if(!ev||!ev.plan)return toast('اول چیدمان را بسازید');let L=HK.tabs(ev).sort((a,b)=>a.n-b.n);if(only)L=L.filter(t=>t.fam);if(!L.length)return toast('میزی برای چاپ نیست');
  toast('در حال ساخت تگ‌ها…');try{const f=await HD.pdfFile(await HD.renderTags(ev,L),HD.safe('تگ میزها - '+ev.title)+'.pdf',.86);HD.dl(f);toast('تگ‌ها آماده شد ✔')}catch(e){toast('خطا: '+(e.message||e))}}
 /* ---------- دسترسی صاحب مراسم ---------- */
-function saveShareCfg(){HK.LS('hk-pub',$('#s-pub').value.trim());HK.LS('hk-share',$('#s-repo').value.trim());const tk=$('#s-tok').value.trim();if(tk)HK.LS('hk-ctoken',tk);$('#s-tok').value='';toast('تنظیمات ذخیره شد');renderShare()}
-function mkShare(){const ev=need();if(!ev)return;if(!HK.LS('hk-pub')||!HK.shareRepo()||!HK.LS('hk-ctoken'))return toast('اول «تنظیمات» را کامل و ذخیره کنید');
+function saveShareCfg(){HK.LS('hk-pub',$('#s-pub').value.trim());toast('تنظیمات ذخیره شد');renderShare()}
+function mkShare(){const ev=need();if(!ev)return;if(!HK.LS('hk-pub'))return toast('اول «تنظیمات» (آدرس مخزن برنامه‌ی مشتری) را ذخیره کنید');
  if(ev.share&&!confirm('لینک قبلی باطل و یک لینک جدید ساخته شود؟'))return;HK.newShare(ev);toast('لینک ساخته شد؛ تا چند ثانیه‌ی دیگر روی سرور قرار می‌گیرد');renderShare()}
 async function rmShare(){const ev=need();if(!ev||!ev.share)return toast('لینک فعالی نیست');if(!confirm('دسترسی صاحب مراسم قطع شود؟ لینک دیگر کار نمی‌کند.'))return;try{await HK.revokeShare(ev);toast('دسترسی حذف شد');renderShare()}catch(e){toast('خطا: '+(e.message||e))}}
 async function cpShare(){const v=$('#s-link').value;if(!v)return toast('لینکی نیست');try{await navigator.clipboard.writeText(v);toast('لینک کپی شد')}catch(e){$('#s-link').select();toast('لینک را انتخاب و کپی کنید')}}
-function renderShare(){const ev=cur();if(document.activeElement&&/^s-/.test(document.activeElement.id||''))return;$('#s-pub').value=HK.LS('hk-pub')||'';$('#s-repo').value=HK.shareRepo();
+function renderShare(){const ev=cur();if(document.activeElement&&/^s-/.test(document.activeElement.id||''))return;$('#s-pub').value=HK.LS('hk-pub')||'';
  if(!ev||!ev.share){$('#s-state').textContent='لینک فعالی برای این رویداد نیست.';$('#s-link').value='';return}
  const d=HK.daysLeft(ev.deadline),dl=ev.deadline?(d==null?'':d<0?'مهلت تمام شده':'مهلت: '+toFa(d)+' روز مانده'):'بدون مهلت',S=HK.stats(ev);
  $('#s-state').innerHTML='🟢 لینک فعال • '+dl+' • تکمیل‌شده: '+toFa(S.fam)+' از '+toFa(S.tables)+' میز'+(ev.share.last?' • آخرین ویرایش مشتری: '+AP.fmtT(ev.share.last):' • مشتری هنوز چیزی ثبت نکرده');
