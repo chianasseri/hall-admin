@@ -2,9 +2,9 @@
 <html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ادمین تالار</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#9d2449">
-<link rel="stylesheet" href="hall.css?v=1">
+<link rel="stylesheet" href="hall.css?v=3">
 <style>.jd{display:flex;gap:6px}.jd select{flex:1;margin:4px 0}.tab{display:none}.tab.on{display:block}.sub{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.sub button{flex:1;min-width:84px;padding:8px 6px;font-size:13px}.tgl.on{background:var(--ok)}.num{width:60px;height:46px;font-size:22px;font-weight:800;padding:0}</style></head><body>
-<header><b>💍 ادمین تالار</b><span id="st"></span><button onclick="HK.sync(false)" title="همگام‌سازی">🔄</button></header>
+<header><span id="hl" style="width:44px;height:34px;display:inline-block"></span><b>مراسم‌یار • ادمین</b><span id="st"></span><button onclick="HK.sync(false)" title="همگام‌سازی">🔄</button></header>
 <main id="login" hidden><section><h3>اتصال با توکن</h3><p class="hint">توکن GitHub را وارد کنید (مخزن خصوصی <b>hall-data</b> با دسترسی Contents: Read and write). فقط یک‌بار لازم است.</p>
 <input id="tok" class="l" type="password" placeholder="github_pat_..." autocomplete="off"><details><summary class="hint">پیشرفته</summary><input id="advrepo" class="l" placeholder="فقط اگر لازم شد: نام‌کاربری/hall-data"></details><div class="hint" id="msg"></div><button style="width:100%" id="bgo" onclick="doLogin()">🔓 اتصال</button></section></main>
 <div id="app" hidden>
@@ -12,20 +12,27 @@
 
 <div class="tab" id="tab-ev"><section><div class="row"><button onclick="newEv()">➕ رویداد جدید</button></div></section>
 <section id="evform"><h3>مشخصات مراسم</h3>
+<span class="fl">نوع مراسم</span><div class="chips" id="e-kind"><span class="chip" data-k="wedding">💍 عروسی</span><span class="chip" data-k="birthday">🎂 تولد</span><span class="chip" data-k="funeral">🕊 ختم</span></div>
 <input id="e-title" placeholder="عنوان مراسم (مثلاً جشن عروسی سارا و علی)">
-<div class="row"><input id="e-bfn" placeholder="نام عروس"><input id="e-bln" placeholder="نام خانوادگی عروس"></div>
-<div class="row"><input id="e-gfn" placeholder="نام داماد"><input id="e-gln" placeholder="نام خانوادگی داماد"></div>
+<div id="f-wed"><div class="row"><input id="e-bfn" placeholder="نام عروس"><input id="e-bln" placeholder="نام خانوادگی عروس"></div>
+<div class="row"><input id="e-gfn" placeholder="نام داماد"><input id="e-gln" placeholder="نام خانوادگی داماد"></div></div>
+<div id="f-per" hidden><select id="e-ptitle"><option>مرحوم</option><option>مرحومه</option></select><div class="row"><input id="e-pfn" placeholder="نام"><input id="e-pln" placeholder="نام خانوادگی"></div><input id="e-page" class="l" inputmode="numeric" placeholder="سن (اختیاری)"></div>
 <span class="fl">تاریخ مراسم</span><div id="e-date" class="jd"></div>
 <div class="row"><div><span class="fl">ساعت شروع</span><input id="e-st" type="time"></div><div><span class="fl">ساعت پایان</span><input id="e-en" type="time"></div></div>
 <span class="fl">نوع پذیرایی</span><div class="chips" id="e-meal"><span class="chip" data-m="dinner">🍽 شام</span><span class="chip" data-m="after">🍰 بعد از شام</span></div>
 <span class="fl">خدمات پذیرایی (برای همه‌ی میزها یکسان)</span><div class="chips" id="e-svc"></div>
-<div class="row"><div><span class="fl">تعداد کل میزها (با ۲ میز VIP مربعی)</span><input id="e-tc" class="l" inputmode="numeric" placeholder="مثلاً ۴۰"></div><div><span class="fl">ظرفیت پیش‌فرض صندلی هر میز</span><select id="e-seats"><option>6</option><option selected>8</option><option>10</option><option>12</option></select></div></div>
-<span class="fl">حلقه‌ی VIP (میزهای نزدیک میدان رقص)</span><select id="e-vr"><option value="0">بدون تگ VIP</option><option value="1" selected>نزدیک‌ترین حلقه</option><option value="2">دو حلقه‌ی نزدیک</option><option value="3">سه حلقه‌ی نزدیک</option></select>
+<div class="row"><div><span class="fl">تعداد کل میزها (با میز VIP مربعی)</span><input id="e-tc" class="l" inputmode="numeric" placeholder="مثلاً ۴۰"></div><div><span class="fl">ظرفیت پیش‌فرض صندلی هر میز</span><select id="e-seats"><option>6</option><option selected>8</option><option>10</option><option>12</option></select></div></div>
+<span class="fl">حلقه‌ی VIP (میزهای نزدیک میدان)</span><select id="e-vr"><option value="0">بدون تگ VIP</option><option value="1" selected>نزدیک‌ترین حلقه</option><option value="2">دو حلقه‌ی نزدیک</option><option value="3">سه حلقه‌ی نزدیک</option></select>
+<span class="fl">مهلت تکمیل لیست توسط صاحب مراسم</span><label class="hint"><input type="checkbox" id="e-dlon" style="width:auto"> مهلت تعیین شود</label><div id="e-dl" class="jd"></div>
 <button style="width:100%;margin-top:8px" onclick="saveEv()">💾 ذخیره و ساخت چیدمان</button>
-<p class="hint">تغییر «تعداد میزها» فقط میزهای خالیِ آخر را کم می‌کند و اطلاعات خانواده‌ها را حفظ می‌کند.</p>
-<button class="r" style="width:100%" onclick="delEv()">🗑 حذف این رویداد</button></section>
-<section><h3>دسترسی</h3><p class="hint">برای دستگاه‌های ورود و پذیرایی همین توکن (یا توکن جدا با همان دسترسی) را وارد کنید.</p><div class="row"><button class="g" onclick="copyTok()">📋 کپی توکن</button><button class="g" onclick="logout()">🚪 خروج از این گوشی</button></div></section></div>
-
+<p class="hint">تغییر «تعداد میزها» فقط میزهای خالیِ آخر را کم می‌کند و اطلاعات خانواده‌ها را حفظ می‌کند.</p></section>
+<section id="finform"><h3>هزینه‌ها و خدمات (از فهرست قیمت‌ها)</h3>
+<label class="hint"><input type="checkbox" id="x-entry" style="width:auto" onchange="finChange()"> ورودی تالار</label>
+<div id="x-mealbox"><span class="fl">غذا (فقط برای پذیرایی «شام»)</span><div class="chips" id="x-mode"><span class="chip" data-m="food">🍛 غذا</span><span class="chip" data-m="self">🍽 سلف سرویس</span><span class="chip" data-m="none">بدون</span></div><select id="x-food" onchange="finChange()"></select><select id="x-self" onchange="finChange()"></select></div>
+<span class="fl">نورپردازی</span><select id="x-light" onchange="finChange()"></select><span class="fl">تشریفات</span><select id="x-proto" onchange="finChange()"></select><span class="fl">گل‌آرایی</span><select id="x-flower" onchange="finChange()"></select>
+<div id="x-quote" class="hint" style="margin-top:8px"></div><button style="width:100%" onclick="saveEv()">💾 ذخیره</button></section>
+<section><button class="r" style="width:100%" onclick="delEv()">🗑 حذف این رویداد</button></section>
+<section><h3>دسترسی دستگاه‌ها</h3><p class="hint">برای دستگاه‌های ورود و پذیرایی همین توکن (یا توکن جدا با همان دسترسی) را وارد کنید.</p><div class="row"><button class="g" onclick="copyTok()">📋 کپی توکن</button><button class="g" onclick="logout()">🚪 خروج از این گوشی</button></div></section></div>
 <div class="tab" id="tab-plan"><section style="padding:8px"><div class="sub">
 <button class="g" onclick="zoom(1/1.25)">➖</button><button class="g" onclick="zoom(1.25)">➕</button><button class="g" onclick="fit()">⤢ جا شدن</button>
 <button class="g tgl" id="dragb" onclick="toggleDrag()">✋ جابجایی میز</button></div>
@@ -37,79 +44,104 @@
 <input id="fq" placeholder="🔍 جستجو: نام، موبایل، نسبت یا شماره میز…" oninput="renderFam()"><label class="hint"><input type="checkbox" id="fempty" onchange="renderFam()" style="width:auto"> نمایش میزهای خالی</label>
 <div id="flist"></div><button class="k" style="width:100%;margin-top:8px" onclick="dlAll()">⬇️ دانلود کارت همه‌ی خانواده‌ها (هر کدام یک PDF)</button></section></div>
 
-<div class="tab" id="tab-out"><section><h3>خروجی‌های چاپی</h3>
+<div class="tab" id="tab-out"><section><h3>خروجی‌های چاپی (سیاه‌وسفید)</h3>
 <button style="width:100%;margin:4px 0" onclick="pdfMgmt()">📄 گزارش مدیریت تالار (PDF)</button>
-<button style="width:100%;margin:4px 0" onclick="pdfTags(false)">🏷 تگ همه‌ی میزها (PDF تکی، تاشو)</button>
+<button style="width:100%;margin:4px 0" onclick="pdfTags(false)">🏷 تگ همه‌ی میزها (PDF تکی، تاشو، ۲ عدد در هر A4)</button>
 <button class="g" style="width:100%;margin:4px 0" onclick="pdfTags(true)">🏷 فقط تگ میزهای دارای خانواده</button>
-<p class="hint">کارت دعوت هر خانواده را از تب «خانواده‌ها» بسازید و با 📤 بفرستید. تگ‌ها روی A4 چاپ می‌شوند (۴ عدد در هر برگ)؛ خط‌چین وسط را تا کنید.</p></section>
-<section><h3>🌐 انتشار چیدمان برای مشتری</h3><p class="hint">نقشه‌ی میزها (بدون نام خانواده‌ها) در مخزن عمومی برنامه‌ی مشتری قرار می‌گیرد. مهمان با شماره موبایل خودش «میز من» را پیدا می‌کند.</p>
-<input id="pub" class="l" placeholder="نام‌کاربری/مخزن برنامه‌ی مشتری (مثلاً ali/hall-customer)" onchange="HK.LS('hk-pub',this.value.trim())"><button style="width:100%" onclick="publish()">🚀 انتشار / به‌روزرسانی</button><div class="hint" id="pubmsg"></div></section></div>
-
+<p class="hint">کارت دعوت هر خانواده را از تب «خانواده‌ها» بسازید و با 📤 بفرستید. خط‌چین وسط تگ را تا کنید و روی میز بگذارید.</p></section>
+<section><h3>🔗 دسترسی صاحب مراسم</h3><p class="hint">صاحب مراسم با یک لینک، نام و تعداد نفرات هر میز را تکمیل می‌کند (تعداد از ظرفیت میز بیشتر نمی‌شود). لینک یک کلید تصادفی دارد و رمز لازم نیست؛ با «حذف دسترسی» یا «لینک جدید» لینک قبلی باطل می‌شود.</p>
+<details><summary class="hint">تنظیمات (یک‌بار)</summary>
+<input id="s-pub" class="l" placeholder="برنامه‌ی مشتری: نام‌کاربری/hall-customer"><input id="s-repo" class="l" placeholder="مخزن خصوصی اشتراک: نام‌کاربری/hall-share"><input id="s-tok" class="l" type="password" placeholder="توکن مشتری (فقط به hall-share دسترسی دارد)"><button class="g" style="width:100%" onclick="saveShareCfg()">ذخیره‌ی تنظیمات</button></details>
+<div id="s-state" class="hint" style="margin:8px 0"></div><textarea id="s-link" class="l" readonly rows="3" placeholder="لینک اینجا نمایش داده می‌شود"></textarea>
+<div class="row"><button onclick="mkShare()">🔗 ساخت / لینک جدید</button><button class="g" onclick="cpShare()">📋 کپی</button><button class="g" onclick="HK.sync(false)">🔄 دریافت تغییرات</button></div><button class="r" style="width:100%;margin-top:6px" onclick="rmShare()">⛔ حذف دسترسی</button></section></div>
+<div class="tab" id="tab-price"><section><h3>💰 فهرست قیمت‌ها (تومان)</h3><p class="hint">قیمت‌ها در پایگاه‌داده ذخیره می‌شوند و هر زمان قابل ویرایش‌اند. قیمت‌های اولیه نمونه است؛ آن‌ها را اصلاح کنید.</p></section>
+<section><h3>ورودی تالار (ثابت)</h3><div id="p-entry"></div></section>
+<section><h3>غذاها (قیمت هر نفر)</h3><div id="p-foods"></div><div class="row"><input id="p-fn" placeholder="نام غذای جدید"><input id="p-fp" class="l" inputmode="numeric" placeholder="قیمت هر نفر"><button style="flex:0" onclick="addFood()">➕</button></div></section>
+<section><h3>سلف سرویس (هر نفر)</h3><div id="p-self"></div></section><section><h3>پذیرایی‌ها (هر نفر)</h3><div id="p-svc"></div></section>
+<section><h3>نورپردازی (ثابت)</h3><div id="p-light"></div></section><section><h3>تشریفات (ثابت)</h3><div id="p-proto"></div></section><section><h3>گل‌آرایی (ثابت)</h3><div id="p-flower"></div></section>
+<section><button class="g" style="width:100%" onclick="resetPrices()">بازگرداندن قیمت‌های پیش‌فرض</button></section></div>
 <div class="tab" id="tab-mon"><section><h3>وضعیت زنده</h3><div class="stats"><div>کل مدعوین<b id="m1">۰</b></div><div>وارد شده<b id="m2">۰</b></div><div>باقی‌مانده<b id="m3">۰</b></div></div><div class="bar"><i id="mpb"></i></div></section>
 <section><h3>پذیرایی</h3><div id="msv"></div><select id="mflt" onchange="renderMon()"></select><div class="chips" id="mmiss"></div></section>
 <section><h3>نقشه‌ی ورود (حاضر/مدعو)</h3><div class="cv" id="mcv"><canvas id="mc"></canvas></div></section>
 <section><h3>دستگاه‌ها</h3><div id="mdev"></div></section></div>
 
-<nav id="nav"><button data-t="ev" class="on" onclick="go('ev')"><i>📝</i>رویداد</button><button data-t="plan" onclick="go('plan')"><i>🗺</i>چیدمان</button><button data-t="fam" onclick="go('fam')"><i>👨‍👩‍👧</i>خانواده‌ها</button><button data-t="out" onclick="go('out')"><i>🖨</i>خروجی</button><button data-t="mon" onclick="go('mon')"><i>📡</i>پایش</button></nav>
+<nav id="nav"><button data-t="ev" class="on" onclick="go('ev')"><i>📝</i>رویداد</button><button data-t="plan" onclick="go('plan')"><i>🗺</i>چیدمان</button><button data-t="fam" onclick="go('fam')"><i>👨‍👩‍👧</i>خانواده‌ها</button><button data-t="out" onclick="go('out')"><i>🖨</i>خروجی</button><button data-t="price" onclick="go('price')"><i>💰</i>قیمت‌ها</button><button data-t="mon" onclick="go('mon')"><i>📡</i>پایش</button></nav>
 </div>
 <div id="sheetbg" onclick="AP.closeSheet()"></div><div id="sheet"></div><div id="toast"></div>
-<script src="qr.js?v=1"></script><script src="jdate.js?v=1"></script><script src="hk.js?v=1"></script><script src="hplan.js?v=1"></script><script src="happ.js?v=1"></script><script src="hpdf.js?v=1"></script>
+<script src="qr.js?v=3"></script><script src="jdate.js?v=3"></script><script src="hlogo.js?v=3"></script><script src="hk.js?v=3"></script><script src="hplan.js?v=3"></script><script src="happ.js?v=3"></script><script src="hpdf.js?v=3"></script>
 <script>
 const {$,toast,cur}=AP,toFa=HK.toFa,esc=HK.esc,uid=()=>HK.rnd(10);
-HK.init('admin');let tab='ev',Z=.4,sel=null,dragMode=false,fMeal='dinner',fSvc=new Set(),curT=null,sc=8,gn=1;
-HK.S.onChange=()=>renderAll();HK.S.onStatus=AP.statusUI;HK.S.onAuthLost=m=>{show(false);$('#msg').className='hint er';$('#msg').textContent=m};
+HK.init('admin');let tab='ev',Z=.4,sel=null,dragMode=false,fMeal='dinner',fKind='wedding',fMode='food',fSvc=new Set(),curT=null,sc=8,gn=1;
+const cache={},mcache={};
+HK.S.onChange=()=>{if(document.body.classList.contains('sh')||dT||!HK.S.creds)return;renderAll()};HK.S.onStatus=AP.statusUI;HK.S.onAuthLost=m=>{show(false);$('#msg').className='hint er';$('#msg').textContent=m};
 function show(on){$('#login').hidden=on;$('#app').hidden=!on}
 async function doLogin(){const b=$('#bgo'),m=$('#msg');b.disabled=true;m.className='hint';m.textContent='در حال اتصال…';
  try{await HK.login($('#tok').value,$('#advrepo').value);$('#tok').value='';show(true);HK.start();fillEv();renderAll()}catch(e){m.className='hint er';m.textContent=e.message||'خطا'}b.disabled=false}
 function logout(){if(!confirm('توکن و اطلاعات ذخیره‌شده از این گوشی پاک شود؟'))return;HK.wipe();location.reload()}
 async function copyTok(){try{await navigator.clipboard.writeText(HK.S.creds.t);toast('توکن کپی شد')}catch(e){prompt('توکن:',HK.S.creds.t)}}
 function go(t){tab=t;document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.id==='tab-'+t));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
- $('#evbar').style.display=t==='ev'?'':'';if(t==='plan')setTimeout(()=>{fit()},30);renderAll()}
+ if(t==='ev'){fillSels();finChange()}if(t==='plan')setTimeout(()=>{fit()},30);renderAll()}
 function need(){const ev=cur();if(!ev){toast('اول یک رویداد بسازید');go('ev')}return ev}
 /* ---------- رویداد ---------- */
 function selEv(id){HK.LS('hk-active',id);sel=null;fillEv();renderAll()}
 function newEv(){const id=HK.newEvent({title:'رویداد جدید'});HK.LS('hk-active',id);fillEv();renderAll();toast('رویداد جدید ساخته شد؛ مشخصات را وارد و ذخیره کنید')}
 function chipsSvc(){$('#e-svc').innerHTML=HK.SERVICES.map(s=>'<span class="chip'+(fSvc.has(s.k)?' on':'')+'" data-k="'+s.k+'">'+s.i+' '+s.n+'</span>').join('')}
-function chipsMeal(){document.querySelectorAll('#e-meal .chip').forEach(c=>c.classList.toggle('on',c.dataset.m===fMeal))}
-$('#e-svc').onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;fSvc.has(k)?fSvc.delete(k):fSvc.add(k);chipsSvc()};
-$('#e-meal').onclick=e=>{const m=e.target.dataset&&e.target.dataset.m;if(!m)return;fMeal=m;m==='dinner'?fSvc.add('dinner'):fSvc.delete('dinner');chipsMeal();chipsSvc()};
-function fillEv(){const ev=cur();$('#evform').style.display=ev?'':'none';if(!ev)return;
- $('#e-title').value=ev.title||'';$('#e-bfn').value=ev.bride.fn||'';$('#e-bln').value=ev.bride.ln||'';$('#e-gfn').value=ev.groom.fn||'';$('#e-gln').value=ev.groom.ln||'';
- JD.mount('e-date',ev.date||'');$('#e-st').value=ev.start||'19:00';$('#e-en').value=ev.end||'23:00';fMeal=ev.meal||'dinner';fSvc=new Set(ev.svc||[]);chipsMeal();chipsSvc();
- $('#e-tc').value=ev.tcount?toFa(ev.tcount):'';$('#e-seats').value=String(ev.seats||8);$('#e-vr').value=String(ev.vipRings!=null?ev.vipRings:1)}
+function chipsMeal(){document.querySelectorAll('#e-meal .chip').forEach(c=>c.classList.toggle('on',c.dataset.m===fMeal));$('#x-mealbox').style.opacity=fMeal==='after'?.4:1}
+function chipsKind(){document.querySelectorAll('#e-kind .chip').forEach(c=>c.classList.toggle('on',c.dataset.k===fKind));$('#f-wed').hidden=fKind!=='wedding';$('#f-per').hidden=fKind==='wedding';$('#e-ptitle').style.display=fKind==='funeral'?'':'none';$('#e-page').style.display=fKind==='birthday'?'':'none'}
+function chipsMode(){document.querySelectorAll('#x-mode .chip').forEach(c=>c.classList.toggle('on',c.dataset.m===fMode));$('#x-food').style.display=fMode==='food'?'':'none';$('#x-self').style.display=fMode==='self'?'':'none'}
+$('#e-svc').onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;fSvc.has(k)?fSvc.delete(k):fSvc.add(k);chipsSvc();finChange()};
+$('#e-meal').onclick=e=>{const m=e.target.dataset&&e.target.dataset.m;if(!m)return;fMeal=m;m==='dinner'?fSvc.add('dinner'):fSvc.delete('dinner');chipsMeal();chipsSvc();finChange()};
+$('#e-kind').onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;fKind=k;chipsKind()};
+$('#x-mode').onclick=e=>{const m=e.target.dataset&&e.target.dataset.m;if(!m)return;fMode=m;chipsMode();finChange()};
+function fillSels(){const P=HK.S.prices,pk=k=>'<option value="">بدون</option>'+HK.PK.map(p=>'<option value="'+p+'">'+HK.PKN[p]+' — '+HK.money(P[k][p])+'</option>').join('');
+ const ids=['#x-food','#x-self','#x-light','#x-proto','#x-flower'],v=ids.map(i=>$(i).value);
+ $('#x-food').innerHTML='<option value="">— انتخاب غذا —</option>'+P.foods.map(f=>'<option value="'+f.id+'">'+esc(f.n)+' — '+HK.money(f.p)+'</option>').join('');
+ $('#x-self').innerHTML='<option value="">— پکیج سلف سرویس —</option>'+HK.PK.map(p=>'<option value="'+p+'">'+HK.PKN[p]+' — '+HK.money(P.self[p])+'</option>').join('');
+ $('#x-light').innerHTML=pk('light');$('#x-proto').innerHTML=pk('proto');$('#x-flower').innerHTML=pk('flower');ids.forEach((id,i)=>$(id).value=v[i])}
+function readFin(){return{entry:$('#x-entry').checked,mode:fMode,food:$('#x-food').value,selfPkg:$('#x-self').value,light:$('#x-light').value,proto:$('#x-proto').value,flower:$('#x-flower').value}}
+function finChange(){const ev=cur();if(!ev)return;const q=HK.quote(Object.assign({},ev,{meal:fMeal,svc:HK.SERVICES.map(s=>s.k).filter(k=>fSvc.has(k)),fin:readFin()}));
+ $('#x-quote').innerHTML=q.lines.length?'<b>برآورد هزینه ('+toFa(q.persons)+' نفر ثبت‌شده):</b><br>'+q.lines.map(l=>esc(l.n)+': '+HK.money(l.total)).join('<br>')+'<br><b style="color:var(--pr)">جمع: '+HK.money(q.total)+'</b>':'<span class="hint">موردی انتخاب نشده</span>'}
+function fillEv(){const ev=cur();$('#evform').style.display=ev?'':'none';$('#finform').style.display=ev?'':'none';if(!ev)return;fillSels();
+ fKind=ev.kind||'wedding';$('#e-title').value=ev.title||'';$('#e-bfn').value=ev.bride.fn||'';$('#e-bln').value=ev.bride.ln||'';$('#e-gfn').value=ev.groom.fn||'';$('#e-gln').value=ev.groom.ln||'';
+ const p=ev.person||{};$('#e-ptitle').value=p.title||'مرحوم';$('#e-pfn').value=p.fn||'';$('#e-pln').value=p.ln||'';$('#e-page').value=p.age||'';
+ JD.mount('e-date',ev.date||'');$('#e-st').value=ev.start||'19:00';$('#e-en').value=ev.end||'23:00';fMeal=ev.meal||'dinner';fSvc=new Set(ev.svc||[]);chipsMeal();chipsSvc();chipsKind();
+ $('#e-tc').value=ev.tcount?toFa(ev.tcount):'';$('#e-seats').value=String(ev.seats||8);$('#e-vr').value=String(ev.vipRings!=null?ev.vipRings:1);
+ $('#e-dlon').checked=!!ev.deadline;JD.mount('e-dl',ev.deadline||'');
+ const f=ev.fin||{};$('#x-entry').checked=!!f.entry;fMode=f.mode||'food';$('#x-food').value=f.food||'';$('#x-self').value=f.selfPkg||'';$('#x-light').value=f.light||'';$('#x-proto').value=f.proto||'';$('#x-flower').value=f.flower||'';chipsMode();finChange()}
 function saveEv(){const ev=need();if(!ev)return;
  const n=parseInt(HK.fa2en($('#e-tc').value),10);if(!(n>=2&&n<=150))return toast('تعداد میزها باید بین ۲ و ۱۵۰ باشد');
  const t=$('#e-title').value.trim();if(!t)return toast('عنوان مراسم را بنویسید');
- ev.title=t;ev.bride={fn:$('#e-bfn').value.trim(),ln:$('#e-bln').value.trim()};ev.groom={fn:$('#e-gfn').value.trim(),ln:$('#e-gln').value.trim()};
+ const kch=(ev.kind||'wedding')!==fKind;ev.kind=fKind;ev.title=t;ev.bride={fn:$('#e-bfn').value.trim(),ln:$('#e-bln').value.trim()};ev.groom={fn:$('#e-gfn').value.trim(),ln:$('#e-gln').value.trim()};
+ ev.person={title:fKind==='funeral'?$('#e-ptitle').value:'',fn:$('#e-pfn').value.trim(),ln:$('#e-pln').value.trim(),age:fKind==='birthday'?HK.fa2en($('#e-page').value).replace(/\D/g,''):''};
  ev.date=JD.get('e-date');ev.start=$('#e-st').value;ev.end=$('#e-en').value;ev.meal=fMeal;ev.svc=HK.SERVICES.map(s=>s.k).filter(k=>fSvc.has(k));ev.seats=+$('#e-seats').value;
+ ev.deadline=$('#e-dlon').checked?JD.get('e-dl'):'';ev.fin=readFin();
  const vr=+$('#e-vr').value,vch=ev.vipRings!==vr;ev.vipRings=vr;
- try{if(!ev.plan||ev.tcount!==n){HP.applyLayout(ev,n,uid)}else if(vch){ev.plan.vipRings=vr}}catch(e){return toast(e.message)}
- HK.touchEvent(ev);toast('ذخیره شد ✔');renderAll();if(!ev.fixedOnce){}}
+ try{if(!ev.plan||ev.tcount!==n||kch){HP.applyLayout(ev,n,uid)}else if(vch){ev.plan.vipRings=vr}}catch(e){return toast(e.message)}
+ HK.touchEvent(ev);toast('ذخیره شد ✔');renderAll();finChange()}
 function delEv(){const ev=need();if(!ev)return;if(!confirm('رویداد «'+ev.title+'» و همه‌ی میزها و خانواده‌هایش حذف شود؟'))return;ev.deleted=true;HK.touchEvent(ev);HK.LS('hk-active',null);fillEv();renderAll()}
-/* ---------- نقشه ---------- */
-const pcv=$('#pc');
-function drawPlan(){const ev=cur();if(!ev||!ev.plan){pcv.width=pcv.height=0;return}const p=ev.plan,dpr=Math.min(2,window.devicePixelRatio||1);
- pcv.style.width=Math.round(p.W*Z)+'px';pcv.style.height=Math.round(p.H*Z)+'px';pcv.width=Math.round(p.W*Z*dpr);pcv.height=Math.round(p.H*Z*dpr);
- const x=pcv.getContext('2d');x.setTransform(Z*dpr,0,0,Z*dpr,0,0);HP.draw(x,ev,{sel:sel})}
+
+/* ---------- نقشه (سریع: لایه‌ی ثابت کش می‌شود و رسم با rAF) ---------- */
+const pcv=$('#pc');let raf=0,dT=null,dMoved=false,tap=null;
+function drawPlan(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;const ev=cur();if(!ev||!ev.plan)return;HP.render(pcv,ev,{scale:Z,dpr:window.devicePixelRatio||1,cache,sel})})}
 function zoom(k){Z=Math.min(1.6,Math.max(.15,Z*k));drawPlan()}
 function fit(){const ev=cur();if(!ev||!ev.plan)return;Z=Math.min(1.2,($('#pcv').clientWidth-4)/ev.plan.W);drawPlan()}
 function toggleDrag(){dragMode=!dragMode;$('#dragb').classList.toggle('on',dragMode);pcv.style.touchAction=dragMode?'none':'auto'}
 function wp(e){const r=pcv.getBoundingClientRect();return{x:(e.clientX-r.left)/Z,y:(e.clientY-r.top)/Z}}
-let dT=null,dMoved=false,tap=null;
 pcv.addEventListener('pointerdown',e=>{const ev=cur();if(!ev||!ev.plan)return;const p=wp(e),t=HP.hit(ev,p.x,p.y);if(!t){tap=null;return}
  if(dragMode){dT=t;dMoved=false;sel=t.id;pcv.setPointerCapture(e.pointerId);e.preventDefault()}else tap={id:t.id,x:e.clientX,y:e.clientY}});
 pcv.addEventListener('pointermove',e=>{if(!dT)return;const ev=cur(),p=wp(e),pl=ev.plan;dMoved=true;dT.x=Math.round(Math.min(pl.W-50,Math.max(50,p.x)));dT.y=Math.round(Math.min(pl.H-50,Math.max(50,p.y)));drawPlan()});
-pcv.addEventListener('pointerup',e=>{const ev=cur();if(dT){if(dMoved)HK.touchTable(ev,dT);else openTable(dT.id);dT=null;drawPlan();renderAll();return}
+pcv.addEventListener('pointerup',e=>{const ev=cur();if(dT){const d=dT;dT=null;if(dMoved){HK.touchTable(ev,d);drawPlan()}else openTable(d.id);return}
  if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<12)openTable(tap.id);tap=null});
 pcv.addEventListener('pointercancel',()=>{tap=null;dT=null});
-function renum(){const ev=need();if(!ev||!ev.plan)return;if(!confirm('همه‌ی میزها بر اساس فاصله تا میدان رقص دوباره شماره‌گذاری شوند؟ (اگر تگ یا کارت چاپ کرده‌اید، شماره‌ی روی کاغذها با نقشه فرق می‌کند؛ بارکدها همچنان درست کار می‌کنند.)'))return;HP.renumber(ev);HK.touchEvent(ev);renderAll()}
-function relayout(){const ev=need();if(!ev||!ev.plan)return;if(!confirm('جای همه‌ی میزها به چیدمان خودکار برگردد؟ (اطلاعات خانواده‌ها و میز هر خانواده حفظ می‌شود)'))return;try{HP.applyLayout(ev,ev.tcount,uid)}catch(e){return toast(e.message)}HK.touchEvent(ev);renderAll()}
+function renum(){const ev=need();if(!ev||!ev.plan)return;if(!confirm('همه‌ی میزها بر اساس فاصله تا میدان رقص دوباره شماره‌گذاری شوند؟ (اگر تگ یا کارت چاپ کرده‌اید، شماره‌ی روی کاغذها با نقشه فرق می‌کند؛ بارکدها همچنان درست کار می‌کنند.)'))return;HP.renumber(ev);HK.touchEvent(ev);drawPlan();renderSum()}
+function relayout(){const ev=need();if(!ev||!ev.plan)return;if(!confirm('جای همه‌ی میزها به چیدمان خودکار برگردد؟ (اطلاعات خانواده‌ها و میز هر خانواده حفظ می‌شود)'))return;try{HP.applyLayout(ev,ev.tcount,uid)}catch(e){return toast(e.message)}HK.touchEvent(ev);drawPlan();renderSum()}
+
 /* ---------- فرم میز ---------- */
 function openTable(id){const ev=cur(),t=HK.tabs(ev).find(x=>x.id===id);if(!t)return;sel=id;curT=t;sc=t.seats||8;gn=t.guests||Math.min(sc,4);drawPlan();const vip=HP.isVip(t,ev.plan),f=t.fam||{};
  const note=t.kind==='sq'?(t.side==='R'?'میز VIP خانواده‌ی عروس':'میز VIP خانواده‌ی داماد'):(vip?'میز VIP (نزدیک میدان رقص)':'');
  AP.sheet('<div class="row" style="align-items:center"><div class="big" style="flex:3">میز '+toFa(t.n)+(vip?'<span class="badge">VIP</span>':'')+'</div><button class="g" style="flex:0" onclick="AP.closeSheet()">✖</button></div><div class="hint">'+note+'</div>'
  +'<div class="row"><input id="t-fn" placeholder="نام" value="'+esc(f.fn||'')+'"><input id="t-ln" placeholder="نام خانوادگی" value="'+esc(f.ln||'')+'"></div>'
- +'<input id="t-mob" class="l" inputmode="numeric" placeholder="موبایل (۰۹…)" value="'+esc(f.mob||'')+'">'
+ +'<input id="t-mob" class="l" inputmode="numeric" placeholder="موبایل (اختیاری)" value="'+esc(f.mob||'')+'">'
  +'<input id="t-rel" list="rels" placeholder="نسبت (مثلاً خانواده عروس، دوست داماد)" value="'+esc(t.rel||'')+'"><datalist id="rels"><option>خانواده عروس<option>خانواده داماد<option>فامیل عروس<option>فامیل داماد<option>دوست عروس<option>دوست داماد<option>همکار عروس<option>همکار داماد<option>همسایه</datalist>'
  +'<span class="fl">ظرفیت صندلی میز</span><div class="chips" id="t-seats"></div>'
  +'<span class="fl">تعداد نفرات این خانواده (روی این میز)</span><div class="step"><button class="g" onclick="gstep(-1)">−</button><b id="t-gn"></b><button class="g" onclick="gstep(1)">+</button></div>'
@@ -119,8 +151,8 @@ function seatChips(){const L=[6,8,10,12,14];$('#t-seats').innerHTML=L.map(n=>'<s
 function pickSeats(n){sc=n;if(gn>sc)gn=sc;$('#t-gn').textContent=toFa(gn);seatChips()}
 function gstep(d){gn=Math.min(sc,Math.max(1,gn+d));$('#t-gn').textContent=toFa(gn)}
 function saveTable(){const ev=cur(),t=curT;const fn=$('#t-fn').value.trim(),ln=$('#t-ln').value.trim(),mob=HK.normMob($('#t-mob').value);
- if(!fn||!ln)return toast('نام و نام خانوادگی را بنویسید');if(!HK.okMob(mob))return toast('موبایل باید ۱۱ رقم و با ۰۹ شروع شود');
- const dup=HK.tabs(ev).find(x=>x.id!==t.id&&x.fam&&x.fam.mob===mob);if(dup&&!confirm('این موبایل قبلاً برای میز '+toFa(dup.n)+' ثبت شده. باز هم ذخیره شود؟'))return;
+ if(!fn||!ln)return toast('نام و نام خانوادگی را بنویسید');if(mob&&!HK.okMob(mob))return toast('موبایل باید ۱۱ رقم و با ۰۹ شروع شود (یا خالی بگذارید)');
+ const dup=mob&&HK.tabs(ev).find(x=>x.id!==t.id&&x.fam&&x.fam.mob===mob);if(dup&&!confirm('این موبایل قبلاً برای میز '+toFa(dup.n)+' ثبت شده. باز هم ذخیره شود؟'))return;
  t.fam={fn,ln,mob};t.rel=$('#t-rel').value.trim();t.seats=sc;t.guests=Math.min(gn,sc);HK.touchTable(ev,t);AP.closeSheet();toast('ذخیره شد ✔');renderAll()}
 function clearFam(){const ev=cur(),t=curT;const e=HK.entered(t.id);if(!confirm('خانواده‌ی میز '+toFa(t.n)+' حذف شود؟'+(e?'\n(توجه: '+toFa(e)+' نفر از این کارت وارد شده‌اند)':'')))return;t.fam=null;t.rel='';t.guests=0;HK.touchTable(ev,t);AP.closeSheet();renderAll()}
 /* ---------- خانواده‌ها و کارت‌ها ---------- */
@@ -138,13 +170,33 @@ async function dlAll(){const ev=need();if(!ev)return;const L=HK.tabs(ev).filter(
 async function pdfMgmt(){const ev=need();if(!ev||!ev.plan)return toast('اول چیدمان را بسازید');toast('در حال ساخت گزارش…');try{const f=await HD.pdfFile(HD.renderMgmt(ev),HD.safe('گزارش مدیریت تالار - '+ev.title)+'.pdf',.88);HD.dl(f);toast('گزارش آماده شد ✔')}catch(e){toast('خطا: '+(e.message||e))}}
 async function pdfTags(only){const ev=need();if(!ev||!ev.plan)return toast('اول چیدمان را بسازید');let L=HK.tabs(ev).sort((a,b)=>a.n-b.n);if(only)L=L.filter(t=>t.fam);if(!L.length)return toast('میزی برای چاپ نیست');
  toast('در حال ساخت تگ‌ها…');try{const f=await HD.pdfFile(await HD.renderTags(ev,L),HD.safe('تگ میزها - '+ev.title)+'.pdf',.86);HD.dl(f);toast('تگ‌ها آماده شد ✔')}catch(e){toast('خطا: '+(e.message||e))}}
-async function publish(){const ev=need();if(!ev||!ev.plan)return toast('اول چیدمان را بسازید');const r=$('#pub').value.trim(),m=/^([^\/\s]+)\/([^\/\s]+)$/.exec(r),out=$('#pubmsg');if(!m){out.className='hint er';out.textContent='مخزن را به شکل نام‌کاربری/مخزن بنویسید.';return}
- out.className='hint';out.textContent='در حال انتشار…';try{HK.LS('hk-pub',r);const find={};for(const t of HK.tabs(ev))if(t.fam&&t.fam.mob){const h=await HK.mobHash(ev.eid,t.fam.mob);if(!find[h])find[h]=t.n}
-  const snap={v:1,eid:ev.eid,title:ev.title,date:ev.date,start:ev.start,end:ev.end,meal:ev.meal,bride:HK.fullName(ev.bride),groom:HK.fullName(ev.groom),plan:ev.plan,
-   tables:HK.tabs(ev).map(t=>({n:t.n,x:t.x,y:t.y,kind:t.kind,side:t.side,seats:t.seats,guests:t.guests|0,fam:t.fam?true:null})),find,updated:HK.now()};
-  const path='/repos/'+m[1]+'/'+m[2]+'/contents/layout.json',g=await HK.gh('GET',path);const body={message:'layout',content:HK.b64(HK.enc.encode(JSON.stringify(snap)))};if(g.s===200)body.sha=g.j.sha;
-  const w=await HK.gh('PUT',path,body);if(w.s!==200&&w.s!==201)throw new Error('GitHub '+w.s+(w.j&&w.j.message?': '+w.j.message:''));
-  out.className='hint ok';out.innerHTML='✔ منتشر شد. آدرس برنامه‌ی مشتری: <b dir="ltr">https://'+m[1]+'.github.io/'+m[2]+'/</b> (تا ۱–۲ دقیقه طول می‌کشد)'}catch(e){out.className='hint er';out.textContent='انتشار ممکن نشد: '+(e.message||e)}}
+/* ---------- دسترسی صاحب مراسم ---------- */
+function saveShareCfg(){HK.LS('hk-pub',$('#s-pub').value.trim());HK.LS('hk-share',$('#s-repo').value.trim());const tk=$('#s-tok').value.trim();if(tk)HK.LS('hk-ctoken',tk);$('#s-tok').value='';toast('تنظیمات ذخیره شد');renderShare()}
+function mkShare(){const ev=need();if(!ev)return;if(!HK.LS('hk-pub')||!HK.shareRepo()||!HK.LS('hk-ctoken'))return toast('اول «تنظیمات» را کامل و ذخیره کنید');
+ if(ev.share&&!confirm('لینک قبلی باطل و یک لینک جدید ساخته شود؟'))return;HK.newShare(ev);toast('لینک ساخته شد؛ تا چند ثانیه‌ی دیگر روی سرور قرار می‌گیرد');renderShare()}
+async function rmShare(){const ev=need();if(!ev||!ev.share)return toast('لینک فعالی نیست');if(!confirm('دسترسی صاحب مراسم قطع شود؟ لینک دیگر کار نمی‌کند.'))return;try{await HK.revokeShare(ev);toast('دسترسی حذف شد');renderShare()}catch(e){toast('خطا: '+(e.message||e))}}
+async function cpShare(){const v=$('#s-link').value;if(!v)return toast('لینکی نیست');try{await navigator.clipboard.writeText(v);toast('لینک کپی شد')}catch(e){$('#s-link').select();toast('لینک را انتخاب و کپی کنید')}}
+function renderShare(){const ev=cur();if(document.activeElement&&/^s-/.test(document.activeElement.id||''))return;$('#s-pub').value=HK.LS('hk-pub')||'';$('#s-repo').value=HK.shareRepo();
+ if(!ev||!ev.share){$('#s-state').textContent='لینک فعالی برای این رویداد نیست.';$('#s-link').value='';return}
+ const d=HK.daysLeft(ev.deadline),dl=ev.deadline?(d==null?'':d<0?'مهلت تمام شده':'مهلت: '+toFa(d)+' روز مانده'):'بدون مهلت',S=HK.stats(ev);
+ $('#s-state').innerHTML='🟢 لینک فعال • '+dl+' • تکمیل‌شده: '+toFa(S.fam)+' از '+toFa(S.tables)+' میز'+(ev.share.last?' • آخرین ویرایش مشتری: '+AP.fmtT(ev.share.last):' • مشتری هنوز چیزی ثبت نکرده');
+ $('#s-link').value=HK.shareLink(ev)||'(تنظیمات ناقص است)'}
+/* ---------- قیمت‌ها ---------- */
+const num=s=>parseInt(HK.fa2en(String(s)).replace(/[^\d]/g,''),10)||0;
+function prow(label,path,val){return'<div class="item"><div class="m"><b>'+label+'</b></div><input class="l pin" data-p="'+path+'" inputmode="numeric" value="'+val+'" style="max-width:150px"></div>'}
+function renderPrices(){if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#tab-price'))return;const P=HK.S.prices;
+ $('#p-entry').innerHTML=prow('ورودی تالار','entry.p',P.entry.p);
+ $('#p-foods').innerHTML=P.foods.map((f,i)=>'<div class="item"><input class="pfn" data-i="'+i+'" value="'+esc(f.n)+'" style="flex:2"><input class="l pin" data-p="foods.'+i+'.p" inputmode="numeric" value="'+f.p+'" style="max-width:120px"><button class="r" style="padding:8px" onclick="delFood('+i+')">✖</button></div>').join('');
+ $('#p-self').innerHTML=HK.PK.map(k=>prow('سلف سرویس '+HK.PKN[k],'self.'+k,P.self[k])).join('');
+ $('#p-svc').innerHTML=HK.SERVICES.filter(s=>s.k!=='dinner').map(s=>prow(s.i+' '+s.n,'svc.'+s.k,P.svc[s.k]||0)).join('');
+ for(const g of['light','proto','flower'])$('#p-'+g).innerHTML=HK.PK.map(k=>prow(HK.PKN[k],g+'.'+k,P[g][k])).join('')}
+document.addEventListener('change',e=>{const el=e.target;if(!el.closest||!el.closest('#tab-price'))return;const P=HK.S.prices;
+ if(el.classList.contains('pfn')){P.foods[+el.dataset.i].n=el.value.trim()||P.foods[+el.dataset.i].n;HK.savePrices();return}
+ if(el.classList.contains('pin')){const ps=el.dataset.p.split('.');let o=P;for(let i=0;i<ps.length-1;i++)o=o[ps[i]];o[ps[ps.length-1]]=num(el.value);el.value=num(el.value);HK.savePrices();toast('قیمت ذخیره شد')}});
+function addFood(){const n=$('#p-fn').value.trim(),p=num($('#p-fp').value);if(!n)return toast('نام غذا را بنویسید');HK.S.prices.foods.push({id:'f'+Date.now().toString(36),n,p});$('#p-fn').value='';$('#p-fp').value='';HK.savePrices();renderPrices()}
+function delFood(i){const f=HK.S.prices.foods[i];if(!confirm('غذای «'+f.n+'» از فهرست حذف شود؟'))return;HK.S.prices.foods.splice(i,1);HK.savePrices();renderPrices()}
+function resetPrices(){if(!confirm('همه‌ی قیمت‌ها به مقادیر نمونه‌ی پیش‌فرض برگردد؟'))return;HK.S.prices=HK.defaultPrices();HK.savePrices();renderPrices()}
+
 /* ---------- پایش ---------- */
 function renderMon(){const ev=cur();if(!ev)return;const S=HK.stats(ev),L=HK.tabs(ev).filter(t=>t.fam);
  $('#m1').textContent=toFa(S.guests);$('#m2').textContent=toFa(S.ent);$('#m3').textContent=toFa(Math.max(0,S.guests-S.ent));$('#mpb').style.width=(S.guests?Math.min(100,Math.round(S.ent*100/S.guests)):0)+'%';
@@ -152,13 +204,13 @@ function renderMon(){const ev=cur();if(!ev)return;const S=HK.stats(ev),L=HK.tabs
  $('#msv').innerHTML=(ev.svc||[]).map(k=>{const d=L.filter(t=>HK.servedAt(t.id,k)).length;return'<div class="hint">'+HK.svIcon(k)+' '+HK.svName(k)+': '+toFa(d)+' از '+toFa(L.length)+' میز</div><div class="bar"><i style="width:'+(L.length?Math.round(d*100/L.length):0)+'%"></i></div>'}).join('');
  $('#mmiss').innerHTML=fv?L.filter(t=>!HK.servedAt(t.id,fv)).sort((a,b)=>a.n-b.n).map(t=>'<span class="chip">'+toFa(t.n)+'</span>').join('')||'<span class="hint ok">همه‌ی میزها انجام شده ✔</span>':'';
  const dv=HK.deviceList();$('#mdev').innerHTML=dv.map(d=>'<div class="item"><div class="n">'+(d.on?'🟢':'⚪')+'</div><div class="m"><b>'+esc(d.name||d.dev)+'</b><small>'+(d.kind==='entry'?'پذیرش':'پذیرایی')+' • '+(d.seen?AP.fmtT(d.seen):'')+'</small></div></div>').join('')||'<div class="empty">هنوز دستگاهی وصل نشده</div>';
- if(ev.plan){const st={};for(const t of L)st[t.id]={ent:HK.entered(t.id)};const c=$('#mc'),p=ev.plan,k=Math.min(1,($('#mcv').clientWidth-4)/p.W),dpr=Math.min(2,window.devicePixelRatio||1);
-  c.style.width=Math.round(p.W*k)+'px';c.style.height=Math.round(p.H*k)+'px';c.width=Math.round(p.W*k*dpr);c.height=Math.round(p.H*k*dpr);const x=c.getContext('2d');x.setTransform(k*dpr,0,0,k*dpr,0,0);HP.draw(x,ev,{stats:st})}}
+ if(ev.plan){const st={};for(const t of L)st[t.id]={ent:HK.entered(t.id)};HP.render($('#mc'),ev,{scale:Math.min(1,($('#mcv').clientWidth-4)/ev.plan.W),dpr:window.devicePixelRatio||1,cache:mcache,stats:st})}}
 /* ---------- رندر کلی ---------- */
-function renderAll(){AP.evSel();const ev=cur();$('#pub').value=HK.LS('hk-pub')||'';
- if(ev){const S=HK.stats(ev);$('#evsum').textContent=toFa(S.tables)+' میز • '+toFa(S.fam)+' خانواده • '+toFa(S.guests)+' نفر'+(ev.date?' • '+HD.dateFa(ev.date):'')}else $('#evsum').textContent='رویدادی نیست؛ «➕ رویداد جدید» را بزنید';
- if(tab==='plan')drawPlan();if(tab==='fam')renderFam();if(tab==='mon')renderMon()}
+function renderSum(){const ev=cur();if(!ev){$('#evsum').textContent='رویدادی نیست؛ «➕ رویداد جدید» را بزنید';return}const S=HK.stats(ev),K=HK.KINDS[ev.kind||'wedding'];
+ $('#evsum').textContent=K.i+' '+K.n+' • '+toFa(S.tables)+' میز • '+toFa(S.fam)+' خانواده • '+toFa(S.guests)+' نفر'+(ev.date?' • '+HD.dateFa(ev.date):'')}
+function renderAll(){AP.evSel();renderSum();if(tab==='plan')drawPlan();if(tab==='fam')renderFam();if(tab==='mon')renderMon();if(tab==='out')renderShare();if(tab==='price')renderPrices()}
+$('#hl').innerHTML=logoSvg('#fff');
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-if(HK.S.creds){show(true);HK.start();go('ev');fillEv();renderAll()}else show(false);
+if(HK.S.creds){show(true);HK.start(45000);go('ev');fillEv();renderAll()}else show(false);
 go('ev');
 </script></body></html>
